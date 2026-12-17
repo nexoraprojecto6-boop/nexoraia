@@ -6,7 +6,7 @@
 // ============================================================
 
 export const API_BASE_URL: string =
-  import.meta.env.VITE_API_URL || 'https://banckend-nexora.onrender.com'
+  import.meta.env.VITE_API_URL || 'https://api-nexora-ai-14q5.onrender.com'
 
 // URL da WebSocket — derivada do API_BASE_URL por defeito, trocando
 // o protocolo http(s) por ws(s). Evita o bug de URLs com protocolo
