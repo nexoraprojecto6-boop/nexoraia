@@ -1,5 +1,5 @@
 # ============================================================
-# NEXORA IA FRONTEND — Configuração de deploy no Render
+# NEXORA FOREX FRONTEND — Configuração de deploy no Render
 # ============================================================
 # Estratégia:
 #   1. Build com Vite (vite build → gera /dist)

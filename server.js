@@ -17,5 +17,5 @@ app.get('*', (_req, res) => {
 
 const PORT = process.env.PORT || 4173
 app.listen(PORT, () => {
-  console.log(`Nexora IA frontend a correr na porta ${PORT}`)
+  console.log(`Nexora frontend a correr na porta ${PORT}`)
 })

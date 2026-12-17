@@ -1,5 +1,5 @@
 // ============================================================
-// NEXORA IA — Tipos partilhados (espelha bot.types.ts do backend)
+// NEXORA FOREX — Tipos partilhados (espelha bot.types.ts do backend)
 // ============================================================
 
 export type BotStatus       = 'idle' | 'running' | 'paused' | 'stopped' | 'error'

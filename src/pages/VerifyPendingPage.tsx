@@ -63,7 +63,7 @@ export default function VerifyPendingPage() {
         {error && <p style={{ color: '#ff6b7a', fontSize: 12.5, marginBottom: 12 }}>{error}</p>}
 
         <a
-          href={SUPPORT_WHATSAPP_URL('Olá! Preciso de ajuda para verificar a minha conta na Nexora IA.')}
+          href={SUPPORT_WHATSAPP_URL('Olá! Preciso de ajuda para verificar a minha conta na Nexora Forex.')}
           target="_blank" rel="noreferrer"
           style={{ ...bloodButton, display: 'block', textDecoration: 'none', textAlign: 'center', marginBottom: 20 }}
         >

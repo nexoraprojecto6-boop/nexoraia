@@ -1,5 +1,5 @@
 // ============================================================
-// NEXORA IA — Acordar o backend (Render free adormece ao fim de 15 min)
+// NEXORA FOREX — Acordar o backend (Render free adormece ao fim de 15 min)
 //
 // Um GET público leve ao abrir a app acorda o servidor ANTES do
 // WebSocket/login precisarem dele (cold start de 30–60 s), e um ping

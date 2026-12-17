@@ -4,7 +4,7 @@ import {
   IoChevronBack, IoChevronDown, IoGridOutline, IoHardwareChipOutline, IoPersonAddOutline,
   IoSchoolOutline, IoLogoWhatsapp, IoHeadsetOutline, IoVolumeHighOutline, IoVolumeMuteOutline,
   IoNotificationsOutline, IoDocumentTextOutline, IoLogOutOutline, IoShieldCheckmarkOutline,
-  IoPersonOutline, IoPulseOutline, IoOpenOutline,
+  IoPersonOutline, IoPulseOutline, IoOpenOutline, IoTrendingUp, IoCopyOutline,
 } from 'react-icons/io5'
 import { useAuth } from '../context/AuthContext'
 import { useLoader } from '../context/LoaderContext'
@@ -64,16 +64,16 @@ const LOCAL_AVISOS = [
   { id: '3', titulo: 'Promoção Mentoria VIP', mensagem: 'Vagas limitadas para mentoria VIP de maio. Entre em contacto agora.', data: '25/04/2026' },
 ]
 
-const TERMOS = `TERMOS E CONDIÇÕES — NEXORA IA
+const TERMOS = `TERMOS E CONDIÇÕES — NEXORA FOREX
 
 1. ACEITAÇÃO DOS TERMOS
-Ao utilizar a plataforma Nexora IA, o utilizador aceita integralmente os presentes termos e condições.
+Ao utilizar a plataforma Nexora Forex, o utilizador aceita integralmente os presentes termos e condições.
 
 2. RISCOS
 O trading envolve riscos elevados de perda de capital. Os resultados passados não garantem resultados futuros. O utilizador é o único responsável pelas suas decisões de investimento.
 
 3. RESPONSABILIDADE
-A Nexora IA não se responsabiliza por perdas financeiras resultantes do uso da plataforma.
+A Nexora Forex não se responsabiliza por perdas financeiras resultantes do uso da plataforma.
 
 4. CONTACTO
 Para questões, contacte-nos via WhatsApp: +${WHATSAPP}`
@@ -237,6 +237,12 @@ export default function MenuPage() {
           <MenuItem onClick={() => { show('A carregar...'); navigate('/dashboard') }}
             icon={<IoHardwareChipOutline size={ICON} />}
             label="OPERAR COM ROBÔS" color="var(--green)" />
+          <MenuItem onClick={() => { show('A carregar...'); navigate('/negociar') }}
+            icon={<IoTrendingUp size={ICON} />}
+            label="OPERAR MANUAL" color="var(--green)" />
+          <MenuItem onClick={() => navigate('/escolher?trocar=1')}
+            icon={<IoCopyOutline size={ICON} />}
+            label="COPY TRADE / TROCAR ÁREA" color="var(--blue-hi)" />
           <MenuItem
             href={`https://hub.deriv.com/tradershub/signup?t=hCp-xUFsKsktJe5FDKcTD2Nd7ZgqdRLk&utm_campaign=NEXORA&utm_medium=affiliate&utm_source=hCp-xUFsKsktJe5FDKcTD2Nd7ZgqdRLk`}
             external icon={<IoPersonAddOutline size={ICON} />}

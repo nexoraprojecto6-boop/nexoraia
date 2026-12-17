@@ -1,5 +1,5 @@
 // ============================================================
-// NEXORA IA — ChartSection  v8
+// NEXORA FOREX — ChartSection  v8
 // Os dados (histórico + ticks) vêm do TradingContext, que os recebe
 // do backend pela ligação autenticada da sessão. Já não abre WebSocket
 // próprio. Visual igual ao v7; animação das barras mais curta (120 ms).

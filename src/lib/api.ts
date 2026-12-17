@@ -1,213 +1,171 @@
-// ============================================================
-// NEXORA IA — Cliente API REST
-//
-// ALTERAÇÃO (compatibilidade com o backend): fetchWithAuth agora lança
-// HttpError (com .status) e extrai a mensagem do corpo em qualquer formato
-// ({ error: { message } } | { message } | { error: "texto" }).
-// Antes fazia `err.message || err.error`: quando `error` era um objeto
-// o utilizador via "[object Object]", e não havia como distinguir 401
-// de uma falha de servidor sem procurar texto na mensagem.
-// ============================================================
-
+// NEXORA FOREX — Cliente API REST
 import { API_BASE_URL, DERIV_APP_ID } from './env'
 import type { Account, AccountLabels, AdminNotification } from './types'
-
-export interface Strategy {
-  id: string
-  name: string
-  description?: string
-  isActive: boolean
-}
-
-export interface BotStatusLocal {
-  isRunning: boolean
-  currentStep: 'analyzing' | 'contract_open' | 'contract_closed' | 'idle'
-  progress: number
-}
-
-export interface LocalUser {
-  id: string
-  fullName: string
-  whatsapp: string
-  email: string
-  role: string
-}
-
-// Utilizador completo tal como devolvido pelas rotas de admin
-// (LocalUser do backend sem passwordHash).
-export interface AdminUserRow {
-  id: string
-  fullName: string
-  whatsapp: string
-  email: string
-  role: 'user' | 'admin'
-  status: 'active' | 'blocked'
-  emailVerified: boolean
-  createdAt: number
-  lastLoginAt: number | null
-  lastActiveAt: number | null
-}
-
-export interface AdminStats {
-  total: number
-  active: number
-  inactive: number
-  blocked: number
-  verified: number
-  unverified: number
-  neverLoggedIn: number
-  newToday: number
-  onlineNow: number
-  inactiveAfterDays: number
-}
-
-// ── Relatório de comissão (Deriv markup-statistics) ─────────
-export interface MarkupStatisticsBreakdown {
-  app_id: string
-  app_markup_usd: number
-  volume_usd: number
-  payout_usd: number
-  contract_count: number
-  client_count: number
-}
-
-export interface MarkupCommissionSplit {
-  kelvin: number
-  partner: number
-  edson: number
-  kelvin_pct: number
-  partner_pct: number
-  edson_pct: number
-}
-
-export interface MarkupStatisticsData {
-  total_app_markup_usd: number
-  total_volume_usd: number
-  total_payout_usd: number
-  total_contract_count: number
-  total_client_count: number
-  breakdown: MarkupStatisticsBreakdown[]
-  date_from: string
-  date_to: string
-  commission_split: MarkupCommissionSplit
-}
-
-export interface MarkupStatisticsParams {
-  month?: number   // 1-12
-  year?: number
-  dateFrom?: string // YYYY-MM-DD — usado só se month/year não forem passados
-  dateTo?: string
-}
-
-// Erro dedicado — permite ao AdminPage mostrar uma instrução clara
-// ("gera um novo token") em vez de um erro genérico.
-export class DerivTokenExpiredError extends Error {
-  constructor(message: string) {
-    super(message)
-    this.name = 'DerivTokenExpiredError'
-  }
-}
-
-// Erro HTTP com o código de estado — permite distinguir 401
-// (sessão inválida) de falhas de rede/servidor.
-export class HttpError extends Error {
-  status: number
-  constructor(message: string, status: number) {
-    super(message)
-    this.name = 'HttpError'
-    this.status = status
-  }
-}
-
-export interface RegisterPayload {
-  fullName: string
-  whatsapp: string
-  email: string
-  password: string
-}
-
-export interface LocalSessionResponse {
-  success: boolean
-  created?: boolean   // true quando a conta foi criada neste login
-  token: string
-  user: LocalUser
-}
-
-// Re-exportado para quem importa o tipo a partir de '../lib/api'
-// (mantém compatibilidade com o padrão já usado no resto do ficheiro).
 export type { AdminNotification }
 
-export interface CreateNotificationPayload {
-  title: string
-  message: string
+export interface Strategy { id: string; name: string; description?: string; isActive: boolean }
+export interface BotStatusLocal {
+  isRunning: boolean; currentStep: 'analyzing' | 'contract_open' | 'contract_closed' | 'idle'; progress: number
+}
+export type AppMode = 'copy_trader' | 'trade_bot' | 'binary_options'
+export interface LocalUser {
+  id: string; fullName: string; whatsapp: string; email: string; role: string; mode?: AppMode | null
+}
+export interface AdminUserRow {
+  id: string; fullName: string; whatsapp: string; email: string
+  role: 'user' | 'admin'; status: 'active' | 'blocked'; emailVerified: boolean
+  createdAt: number; lastLoginAt: number | null; lastActiveAt: number | null
+}
+export interface AdminStats {
+  total: number; active: number; inactive: number; blocked: number; verified: number
+  unverified: number; neverLoggedIn: number; newToday: number; onlineNow: number; inactiveAfterDays: number
+}
+export interface MarkupStatisticsBreakdown {
+  app_id: string; app_markup_usd: number; volume_usd: number; payout_usd: number
+  contract_count: number; client_count: number
+}
+export interface MarkupCommissionSplit { kelvin: number; platform: number; kelvin_pct: number; platform_pct: number }
+export interface MarkupStatisticsData {
+  total_app_markup_usd: number; total_volume_usd: number; total_payout_usd: number
+  total_contract_count: number; total_client_count: number; breakdown: MarkupStatisticsBreakdown[]
+  date_from: string; date_to: string; commission_split: MarkupCommissionSplit
+}
+export interface MarkupStatisticsParams { month?: number; year?: number; dateFrom?: string; dateTo?: string }
+export interface RegisterPayload { fullName: string; whatsapp: string; email: string; password: string }
+export interface LocalSessionResponse { success: boolean; created?: boolean; token: string; user: LocalUser }
+export interface CreateNotificationPayload { title: string; message: string }
+
+export type CopyStep = 'pat_required' | 'pat_invalid' | 'choose_master' | 'following' | 'master'
+export interface CopyMasterCard {
+  id: string; displayName: string; position: number; confidence: number | null; profitTotal: number | null
+  currency: string; accountType: string; followers: number; copiedTrades: number; lastTradeAt: number | null
+}
+export interface CopyTrade {
+  at: number; contractType: string; symbol: string; stake: number; contractId: number | null
+  status: 'open' | 'won' | 'lost' | 'failed'; profit: number | null; error: string | null
+}
+export interface CopyPanel {
+  success: boolean; generatedAt: number; refreshAfterMs: number; step: CopyStep
+  user: { name: string; email: string }
+  account: {
+    accountId: string; accountType: string; currency: string; balance: number | null
+    patLast4: string; patStatus: 'valid' | 'invalid'
+  } | null
+  accountOptions?: Array<CopyAccountOption & { balance: number | null }> | null
+  following: {
+    master: CopyMasterCard; masterAvailable: boolean; stakeMode: 'mirror' | 'fixed'
+    stake: number | null; since: number; waitingFirstCopy: boolean
+  } | null
+  masterView: {
+    masterId: string; displayName: string; position: number; active: boolean; status: string
+    followers: number; copiedTrades: number; lastTradeAt: number | null
+  } | null
+  summary: {
+    copies: number; executed: number; failed: number; open: number; wins: number; losses: number
+    winRate: number | null; stakeTotal: number; profit: number | null
+  } | null
+  recent: CopyTrade[]
+  masters: CopyMasterCard[]
+  messages: Array<{ level: 'info' | 'success' | 'warning' | 'error'; text: string }>
+  actions: Array<{ id: string; label: string; method: string; path: string; confirm?: string }>
+}
+export interface CopyHistoryEntry {
+  at: number; masterId: string; masterContractId: number; contractType: string; symbol: string
+  stake: number; ok: boolean; contractId?: number; error?: string
+}
+export interface CopyAccountOption { account_id: string; account_type: 'demo' | 'real'; currency: string }
+
+export interface AdminCopyMaster {
+  id: string; displayName: string; email: string; position: number
+  confidence: number | null; profitTotal: number | null
+  active: boolean; status: string; accountType: string; accountId: string
+  followers: number; copiedTrades: number; lastTradeAt: number | null
+}
+export interface AdminCopyCandidate {
+  userId: string; fullName: string; email: string; accountType: string; accountId: string; last4: string
+}
+export interface CopyMasterInput {
+  displayName?: string; position?: number; active?: boolean
+  confidence?: number | null; profitTotal?: number | null
 }
 
-function getToken(): string | null {
-  return localStorage.getItem('token')
+export class DerivTokenExpiredError extends Error {
+  constructor(message: string) { super(message); this.name = 'DerivTokenExpiredError' }
+}
+export class HttpError extends Error {
+  status: number
+  constructor(message: string, status: number) { super(message); this.name = 'HttpError'; this.status = status }
+}
+export class CopyApiError extends HttpError {
+  code?: string
+  accounts?: CopyAccountOption[]
+  constructor(message: string, status: number, code?: string, accounts?: CopyAccountOption[]) {
+    super(message, status)
+    this.name = 'CopyApiError'
+    this.code = code
+    this.accounts = accounts
+  }
 }
 
-function getLocalToken(): string | null {
-  return localStorage.getItem('localToken')
-}
+const getToken = () => localStorage.getItem('token')
+const getLocalToken = () => localStorage.getItem('localToken')
+const JSON_HEADERS = { 'Content-Type': 'application/json' }
 
-// Extrai a mensagem de erro, qualquer que seja o formato do backend:
-// { error: { message } } | { message } | { error: "texto" }
 function extractErrorMessage(body: any, status: number): string {
-  return (
-    body?.error?.message ||
-    body?.message ||
-    (typeof body?.error === 'string' ? body.error : '') ||
-    `HTTP ${status}`
-  )
+  return body?.error?.message || body?.message ||
+    (typeof body?.error === 'string' ? body.error : '') || `HTTP ${status}`
+}
+
+function localHeaders(): Record<string, string> {
+  const token = getLocalToken()
+  return token ? { ...JSON_HEADERS, 'x-local-authorization': `Bearer ${token}` } : { ...JSON_HEADERS }
 }
 
 async function fetchWithAuth(endpoint: string, options: RequestInit = {}) {
   const token = getToken()
-  const customHeaders = (options.headers as Record<string, string>) || {}
   const headers: Record<string, string> = {
-    'Content-Type': 'application/json',
-    'Deriv-App-ID': DERIV_APP_ID,
-    ...customHeaders,
+    ...JSON_HEADERS, 'Deriv-App-ID': DERIV_APP_ID, ...(options.headers as Record<string, string>),
   }
   if (token) headers['Authorization'] = `Bearer ${token}`
-
-  const response = await fetch(`${API_BASE_URL}${endpoint}`, { ...options, headers })
-
-  if (!response.ok) {
-    if (response.status === 401) {
-      localStorage.removeItem('token')
-      window.location.href = '/'
-    }
-    const err = await response.json().catch(() => ({}))
-    throw new HttpError(extractErrorMessage(err, response.status), response.status)
+  const res = await fetch(`${API_BASE_URL}${endpoint}`, { ...options, headers })
+  if (!res.ok) {
+    if (res.status === 401) { localStorage.removeItem('token'); window.location.href = '/' }
+    const err = await res.json().catch(() => ({}))
+    throw new HttpError(extractErrorMessage(err, res.status), res.status)
   }
-  return response.json()
+  return res.json()
 }
 
-// Chamada autenticada com o token de LOGIN LOCAL (não confundir com o
-// token de sessão Deriv usado em fetchWithAuth).
-//
-// O backend (requireLocalAuth) lê o header "x-local-authorization",
-// não "Authorization" — este último já é usado pelo token de sessão
-// Deriv nas rotas de trading.
-//
-// Lança HttpError (com .status) para o AuthContext conseguir
-// distinguir 401 de uma falha de rede.
 async function fetchWithLocalAuth(endpoint: string, options: RequestInit = {}) {
-  const token = getLocalToken()
-  const headers: Record<string, string> = {
-    'Content-Type': 'application/json',
-    ...((options.headers as Record<string, string>) || {}),
+  const headers = { ...localHeaders(), ...(options.headers as Record<string, string>) }
+  const res = await fetch(`${API_BASE_URL}${endpoint}`, { ...options, headers })
+  if (!res.ok) {
+    const err = await res.json().catch(() => ({}))
+    throw new HttpError(extractErrorMessage(err, res.status), res.status)
   }
-  if (token) headers['x-local-authorization'] = `Bearer ${token}`
-
-  const response = await fetch(`${API_BASE_URL}${endpoint}`, { ...options, headers })
-  if (!response.ok) {
-    const err = await response.json().catch(() => ({}))
-    throw new HttpError(extractErrorMessage(err, response.status), response.status)
-  }
-  return response.json()
+  return res.json()
 }
+
+async function copyRequest<T>(endpoint: string, options: RequestInit = {}): Promise<T> {
+  const res = await fetch(`${API_BASE_URL}${endpoint}`, { ...options, headers: localHeaders() })
+  const body = await res.json().catch(() => ({}))
+  if (!res.ok) {
+    throw new CopyApiError(extractErrorMessage(body, res.status), res.status, body?.code, body?.accounts)
+  }
+  return body as T
+}
+
+async function publicPost(endpoint: string, payload: unknown) {
+  const res = await fetch(`${API_BASE_URL}${endpoint}`, {
+    method: 'POST', headers: JSON_HEADERS, body: JSON.stringify(payload),
+  })
+  const data = await res.json().catch(() => ({}))
+  if (!res.ok) throw new Error(extractErrorMessage(data, res.status))
+  return data
+}
+
+const send = (method: string, body?: unknown): RequestInit =>
+  ({ method, ...(body === undefined ? {} : { body: JSON.stringify(body) }) })
 
 const LOCAL_STRATEGIES: Strategy[] = [
   { id: '1', name: 'Gpt5.4', description: 'Estratégia principal', isActive: true },
@@ -216,122 +174,47 @@ const LOCAL_STRATEGIES: Strategy[] = [
 ]
 
 export const api = {
-  // ── Deriv OAuth (inalterado) ──────────────────────────────
   async startLogin(prompt?: 'registration'): Promise<{ authUrl: string }> {
     const qs = prompt ? `?prompt=${prompt}` : ''
     const res = await fetch(`${API_BASE_URL}/api/auth/login${qs}`, { credentials: 'include' })
     return res.json()
   },
-
   async validateToken(): Promise<{ valid: boolean }> {
-    try {
-      return await fetchWithAuth('/api/auth/validate')
-    } catch {
-      return { valid: false }
-    }
+    try { return await fetchWithAuth('/api/auth/validate') } catch { return { valid: false } }
   },
-
   async logout(): Promise<void> {
     try {
       await fetch(`${API_BASE_URL}/api/auth/logout`, {
-        method: 'POST',
-        headers: { Authorization: `Bearer ${getToken()}`, 'Content-Type': 'application/json' },
+        method: 'POST', headers: { ...JSON_HEADERS, Authorization: `Bearer ${getToken()}` },
       })
     } catch (e) {
       console.error('[API] Logout error:', e)
     } finally {
-      // Não usar localStorage.clear(): apagava também os termos aceites, a
-      // preferência de som e a sessão Deriv guardada. O AuthContext remove
-      // só as chaves da sessão ativa.
       sessionStorage.clear()
     }
   },
-
-  // ── Login local (entra ou cria a conta automaticamente) ───
   async register(payload: RegisterPayload): Promise<{ success: boolean; message: string; user: LocalUser }> {
-    const res = await fetch(`${API_BASE_URL}/api/auth/register`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(payload),
-    })
-    const data = await res.json().catch(() => ({}))
-    if (!res.ok) {
-      throw new Error(extractErrorMessage(data, res.status))
-    }
-    return data
+    return publicPost('/api/auth/register', payload)
   },
-
   async loginLocal(email: string, password: string): Promise<LocalSessionResponse> {
-    const res = await fetch(`${API_BASE_URL}/api/auth/login-local`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ email, password }),
-    })
-    const data = await res.json().catch(() => ({}))
-    if (!res.ok) {
-      throw new Error(extractErrorMessage(data, res.status))
-    }
-    return data
+    return publicPost('/api/auth/login-local', { email, password })
   },
-
   async getLocalMe(): Promise<{ success: boolean; user: LocalUser }> {
     return fetchWithLocalAuth('/api/auth/me')
   },
 
-  // ── Admin: utilizadores locais ────────────────────────────
+  // Admin: utilizadores
   async getAdminStats(): Promise<{ success: boolean; stats: AdminStats }> {
-    try {
-      return await fetchWithLocalAuth('/api/admin/users/stats')
-    } catch (err) {
-      // Backend sem a rota /stats ("Route not found"): calcula as
-      // estatísticas no frontend a partir da lista de utilizadores.
-      if (!(err instanceof HttpError) || err.status !== 404) throw err
-      const { users } = await fetchWithLocalAuth('/api/admin/users') as { users: AdminUserRow[] }
-      const INACTIVE_AFTER_DAYS = 30
-      const ONLINE_MS = 5 * 60 * 1000
-      const now = Date.now()
-      const d = new Date()
-      d.setHours(0, 0, 0, 0)
-      const startOfDay = d.getTime()
-      const isInactive = (u: AdminUserRow) => {
-        if (u.status === 'blocked') return false
-        const ref = u.lastLoginAt ?? u.createdAt
-        return now - ref > INACTIVE_AFTER_DAYS * 24 * 60 * 60 * 1000
-      }
-      const stats: AdminStats = {
-        total: users.length,
-        active: users.filter((u) => u.status === 'active').length,
-        inactive: users.filter(isInactive).length,
-        blocked: users.filter((u) => u.status === 'blocked').length,
-        verified: users.filter((u) => u.emailVerified).length,
-        unverified: users.filter((u) => !u.emailVerified).length,
-        neverLoggedIn: users.filter((u) => u.lastLoginAt === null).length,
-        newToday: users.filter((u) => u.createdAt >= startOfDay).length,
-        onlineNow: users.filter((u) => u.lastActiveAt !== null && now - u.lastActiveAt <= ONLINE_MS).length,
-        inactiveAfterDays: INACTIVE_AFTER_DAYS,
-      }
-      return { success: true, stats }
-    }
+    return fetchWithLocalAuth('/api/admin/users/stats')
   },
-
   async getAdminUsers(): Promise<{ success: boolean; users: AdminUserRow[]; total: number }> {
     return fetchWithLocalAuth('/api/admin/users')
   },
-
   async setUserStatus(id: string, status: 'active' | 'blocked'): Promise<{ success: boolean; user: AdminUserRow }> {
-    return fetchWithLocalAuth(`/api/admin/users/${id}/status`, {
-      method: 'PATCH',
-      body: JSON.stringify({ status }),
-    })
+    return fetchWithLocalAuth(`/api/admin/users/${id}/status`, send('PATCH', { status }))
   },
 
-  // ── Admin: relatório de comissão (Deriv markup-statistics) ─
-  // Aceita { month, year } OU { dateFrom, dateTo }. Se ambos forem
-  // dados, month/year tem prioridade (é o que o backend também faz).
-  //
-  // Chamada dedicada (não usa fetchWithLocalAuth) para preservar o
-  // código de erro DERIV_TOKEN_EXPIRED sem ele ser "engolido" pela
-  // mensagem genérica de erro.
+  // Admin: comissão
   async getMarkupStatistics(params: MarkupStatisticsParams): Promise<MarkupStatisticsData> {
     const qs = new URLSearchParams()
     if (params.month && params.year) {
@@ -341,124 +224,127 @@ export const api = {
       qs.set('date_from', params.dateFrom)
       qs.set('date_to', params.dateTo)
     }
-
-    const token = getLocalToken()
-    const headers: Record<string, string> = { 'Content-Type': 'application/json' }
-    if (token) headers['x-local-authorization'] = `Bearer ${token}`
-
-    const res = await fetch(`${API_BASE_URL}/api/admin/markup-statistics?${qs.toString()}`, { headers })
+    const res = await fetch(`${API_BASE_URL}/api/admin/markup-statistics?${qs}`, { headers: localHeaders() })
     const data = await res.json().catch(() => ({}))
-
     if (!res.ok) {
       if (data?.error === 'DERIV_TOKEN_EXPIRED') {
-        throw new DerivTokenExpiredError(
-          data.message || 'O token da Deriv para o relatório de comissão expirou ou é inválido.',
-        )
+        throw new DerivTokenExpiredError(data.message || 'O token da Deriv expirou ou é inválido.')
       }
       throw new Error(extractErrorMessage(data, res.status))
     }
     return data
   },
 
-  // ── Notificações (broadcast, geridas no painel admin) ──────
-  // Endpoint de leitura usado pelo dashboard (todos os utilizadores
-  // autenticados) — devolve a lista completa; o "lido/não lido" é
-  // controlado no frontend via localStorage (ver hooks/useNotifications.ts).
+  // Notificações
   async getNotifications(): Promise<{ success: boolean; notifications: AdminNotification[] }> {
     return fetchWithLocalAuth('/api/notifications')
   },
-
-  // ── Admin: gestão de notificações ──────────────────────────
   async getAdminNotifications(): Promise<{ success: boolean; notifications: AdminNotification[] }> {
     return fetchWithLocalAuth('/api/admin/notifications')
   },
-
   async createNotification(payload: CreateNotificationPayload): Promise<{ success: boolean; notification: AdminNotification }> {
-    return fetchWithLocalAuth('/api/admin/notifications', {
-      method: 'POST',
-      body: JSON.stringify(payload),
-    })
+    return fetchWithLocalAuth('/api/admin/notifications', send('POST', payload))
   },
-
   async deleteNotification(id: string): Promise<{ success: boolean }> {
-    return fetchWithLocalAuth(`/api/admin/notifications/${id}`, { method: 'DELETE' })
+    return fetchWithLocalAuth(`/api/admin/notifications/${id}`, send('DELETE'))
   },
 
-  // ── Contas / trading (inalterado) ─────────────────────────
+  // Admin: Copy Trade
+  async getAdminCopyMasters(): Promise<{ masters: AdminCopyMaster[] }> {
+    return fetchWithLocalAuth('/api/admin/copy/masters')
+  },
+  async getAdminCopyCandidates(): Promise<{ candidates: AdminCopyCandidate[] }> {
+    return fetchWithLocalAuth('/api/admin/copy/candidates')
+  },
+  async getAdminCopyEngine(): Promise<{ listening: unknown }> {
+    return fetchWithLocalAuth('/api/admin/copy/engine')
+  },
+  async createCopyMaster(input: CopyMasterInput & { userId: string }) {
+    return fetchWithLocalAuth('/api/admin/copy/masters', send('POST', input))
+  },
+  async updateCopyMaster(id: string, patch: CopyMasterInput) {
+    return fetchWithLocalAuth(`/api/admin/copy/masters/${id}`, send('PATCH', patch))
+  },
+  async deleteCopyMaster(id: string) {
+    return fetchWithLocalAuth(`/api/admin/copy/masters/${id}`, send('DELETE'))
+  },
+
+  // Contas / trading
   async getAccounts(): Promise<{ data: Account[] }> {
     const res = await fetchWithAuth('/api/accounts')
     const raw = res?.data?.accounts || res?.data || []
     const accounts: Account[] = Array.isArray(raw)
       ? raw.map((a: Account) => ({
-          ...a,
-          balance: Number(a.balance ?? 0),
-          is_virtual: a.is_virtual ?? a.account_type === 'demo',
+          ...a, balance: Number(a.balance ?? 0), is_virtual: a.is_virtual ?? a.account_type === 'demo',
         }))
       : []
     return { data: accounts }
   },
-
   async switchAccount(_accountId: string): Promise<{ success: boolean }> {
     return { success: true }
   },
-
   async getOTP(accountId: string): Promise<{ data: { wsUrl: string } }> {
     const res = await fetchWithAuth(`/api/accounts/${accountId}/otp`, { method: 'POST' })
-    const wsUrl = res?.data?.wsUrl || res?.data?.url || res?.wsUrl || res?.url
-    return { data: { wsUrl } }
+    return { data: { wsUrl: res?.data?.wsUrl || res?.data?.url || res?.wsUrl || res?.url } }
   },
-
   async resetDemoBalance(accountId: string): Promise<{ data: Account }> {
     return fetchWithAuth(`/api/accounts/${accountId}/reset`, { method: 'POST' })
   },
-
   async getStrategies(): Promise<{ data: Strategy[] }> {
     return { data: LOCAL_STRATEGIES }
   },
-
   async getOnlineCount(): Promise<{ count: number }> {
     try {
       const res = await fetch(`${API_BASE_URL}/api/online-count`)
       return res.json()
-    } catch {
-      return { count: 0 }
-    }
+    } catch { return { count: 0 } }
   },
-
   async checkAdmin(accountId: string): Promise<{ isAdmin: boolean }> {
     try {
       const res = await fetch(`${API_BASE_URL}/api/admin/check`, {
         headers: { Authorization: `Bearer ${getToken()}`, 'x-cr': accountId },
       })
       return res.json()
-    } catch {
-      return { isAdmin: false }
-    }
+    } catch { return { isAdmin: false } }
   },
 
+  // Área e Copy Trade do utilizador
+  async setMode(mode: AppMode | null): Promise<{ success: boolean; mode: AppMode | null }> {
+    return copyRequest('/api/auth/mode', send('PUT', { mode }))
+  },
+  async getCopyPanel(): Promise<CopyPanel> {
+    return copyRequest('/api/copy/panel')
+  },
+  async saveCopyPat(token: string, accountId?: string): Promise<{ success: boolean }> {
+    return copyRequest('/api/copy/pat', send('POST', { token, accountId }))
+  },
+  async switchCopyAccount(accountId: string): Promise<{ success: boolean }> {
+    return copyRequest('/api/copy/account', send('POST', { accountId }))
+  },
+  async deleteCopyPat(): Promise<{ success: boolean }> {
+    return copyRequest('/api/copy/pat', send('DELETE'))
+  },
+  async followMaster(masterId: string, stake: number | null): Promise<{ success: boolean }> {
+    return copyRequest('/api/copy/follow', send('POST', { masterId, stake }))
+  },
+  async unfollowMaster(): Promise<{ success: boolean }> {
+    return copyRequest('/api/copy/unfollow', send('POST'))
+  },
+  async getCopyHistory(limit = 100): Promise<{ success: boolean; history: CopyHistoryEntry[] }> {
+    return copyRequest(`/api/copy/history?limit=${limit}`)
+  },
+
+  // Rótulos das contas
   async getAccountLabels(): Promise<AccountLabels> {
     try {
       const res = await fetch(`${API_BASE_URL}/api/admin/labels`)
       return res.json()
-    } catch {
-      return { realLabel: 'Real', demoLabel: 'Demo' }
-    }
+    } catch { return { realLabel: 'Real', demoLabel: 'Demo' } }
   },
-
   async setAccountLabels(accountId: string, labels: Partial<AccountLabels>): Promise<AccountLabels> {
-    const res = await fetch(`${API_BASE_URL}/api/admin/labels`, {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        Authorization: `Bearer ${getToken()}`,
-        'x-cr': accountId,
-      },
-      body: JSON.stringify(labels),
+    return fetchWithLocalAuth('/api/admin/labels', {
+      ...send('POST', labels),
+      headers: { Authorization: `Bearer ${getToken()}`, 'x-cr': accountId },
     })
-    if (!res.ok) {
-      const err = await res.json().catch(() => ({}))
-      throw new Error(extractErrorMessage(err, res.status))
-    }
-    return res.json()
   },
 }

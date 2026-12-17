@@ -1,6 +1,6 @@
-# NEXORA IA — Frontend
+# NEXORA FOREX — Frontend
 
-Frontend React + Vite do projeto Nexora IA. Liga ao backend
+Frontend React + Vite do projeto Nexora Forex. Liga ao backend
 Express/WebSocket existente em `banckend-nexora.onrender.com`.
 
 ## Stack

@@ -1,5 +1,5 @@
 // ============================================================
-// NEXORA IA — OperarManualPage
+// NEXORA FOREX — OperarManualPage
 //
 // Réplica do layout Over/Under do dtrader.deriv.com.
 // Gráfico e percentagens: MESMA lógica do ChartSection.tsx — dados da

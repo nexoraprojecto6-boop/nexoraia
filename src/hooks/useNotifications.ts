@@ -1,5 +1,5 @@
 // ============================================================
-// NEXORA IA — useNotifications
+// NEXORA FOREX — useNotifications
 // Faz polling das notificações (broadcast, criadas no painel admin)
 // e controla o estado de "não lida" via localStorage — não depende
 // de um endpoint de "marcar como lida" por utilizador no backend.

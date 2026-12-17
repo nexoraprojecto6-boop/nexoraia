@@ -3,17 +3,12 @@ import { useNavigate } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
 import { useLoader } from '../context/LoaderContext'
 import { api, DerivTokenExpiredError } from '../lib/api'
-import { DERIV_APP_ID } from '../lib/env'
 import type { AdminStats, AdminUserRow, MarkupStatisticsData } from '../lib/api'
 import type { AdminNotification } from '../lib/types'
+import AdminCopyPanel from '../components/AdminCopyPanel'
 
 type Tab = 'todos' | 'nao_verificados' | 'bloqueados' | 'online' | 'novos_hoje' | 'inativos'
 type CommissionFilterMode = 'mes' | 'intervalo'
-
-// Divisão da comissão (percentagens fixas, somam 100)
-const SPLIT_KELVIN_PCT = 35
-const SPLIT_PARTNER_PCT = 40
-const SPLIT_EDSON_PCT = 25
 
 const MONTH_NAMES = [
   'Janeiro', 'Fevereiro', 'Março', 'Abril', 'Maio', 'Junho',
@@ -200,27 +195,7 @@ export default function AdminPage() {
       const data = filterMode === 'mes'
         ? await api.getMarkupStatistics({ month: selMonth, year: selYear })
         : await api.getMarkupStatistics({ dateFrom, dateTo })
-      // Mostra apenas o app Nexora (DERIV_APP_ID); ignora todos os outros app IDs
-      // e recalcula os totais e a divisão da comissão só com esse app.
-      const nexoraRows = (data.breakdown || []).filter((b) => String(b.app_id) === String(DERIV_APP_ID))
-      const totalMarkup = nexoraRows.reduce((acc, b) => acc + (b.app_markup_usd || 0), 0)
-      setMarkup({
-        ...data,
-        breakdown: nexoraRows,
-        total_app_markup_usd: totalMarkup,
-        total_volume_usd: nexoraRows.reduce((acc, b) => acc + (b.volume_usd || 0), 0),
-        total_payout_usd: nexoraRows.reduce((acc, b) => acc + (b.payout_usd || 0), 0),
-        total_contract_count: nexoraRows.reduce((acc, b) => acc + (b.contract_count || 0), 0),
-        total_client_count: nexoraRows.reduce((acc, b) => acc + (b.client_count || 0), 0),
-        commission_split: {
-          kelvin_pct: SPLIT_KELVIN_PCT,
-          partner_pct: SPLIT_PARTNER_PCT,
-          edson_pct: SPLIT_EDSON_PCT,
-          kelvin: (totalMarkup * SPLIT_KELVIN_PCT) / 100,
-          partner: (totalMarkup * SPLIT_PARTNER_PCT) / 100,
-          edson: (totalMarkup * SPLIT_EDSON_PCT) / 100,
-        },
-      })
+      setMarkup(data)
     } catch (err) {
       if (err instanceof DerivTokenExpiredError) {
         setMarkupTokenExpired(true)
@@ -378,6 +353,9 @@ export default function AdminPage() {
           </div>
         )}
 
+        {/* ═══════════════ Copy Trade (traders mestre) ═══════════════ */}
+        <AdminCopyPanel />
+
         {/* ═══════════════ Notificações (broadcast) ═══════════════ */}
         <div className="card" style={{ padding: 0, marginBottom: 20, overflow: 'hidden' }}>
           <div style={{ padding: '16px 18px', borderBottom: '1px solid var(--border)', display: 'flex', alignItems: 'center', gap: 10 }}>
@@ -458,7 +436,7 @@ export default function AdminPage() {
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 10, marginBottom: 14 }}>
               <div>
                 <p style={{ color: 'var(--white)', fontWeight: 700, fontSize: 15 }}>Relatório de Comissão</p>
-                <p style={{ color: 'var(--text-faint)', fontSize: 12, marginTop: 2 }}>Markup da app Nexora na Deriv, dividido entre Kelvin, Partner e Edson</p>
+                <p style={{ color: 'var(--text-faint)', fontSize: 12, marginTop: 2 }}>Markup da app na Deriv, dividido entre Kelvin e a plataforma</p>
               </div>
 
               {/* Alternar Mês / Intervalo */}
@@ -547,7 +525,7 @@ export default function AdminPage() {
                 <div style={{ display: 'flex', gap: 10, marginBottom: 14, flexWrap: 'wrap' }}>
                   <div className="card" style={{ flex: '1 1 200px', padding: '16px 18px', background: 'var(--bg-card-hi)' }}>
                     <p style={{ color: 'var(--text-faint)', fontSize: 11, fontWeight: 600, textTransform: 'uppercase', letterSpacing: 0.5, marginBottom: 6 }}>
-                      Comissão total
+                      Comissão total ({markup.commission_split.kelvin_pct}/{markup.commission_split.platform_pct})
                     </p>
                     <p className="tabular" style={{ color: 'var(--white)', fontSize: 26, fontWeight: 700 }}>
                       {formatUsd(markup.total_app_markup_usd)}
@@ -563,29 +541,48 @@ export default function AdminPage() {
                   </div>
                   <div className="card" style={{ flex: '1 1 150px', padding: '16px 18px' }}>
                     <p style={{ color: 'var(--text-faint)', fontSize: 11, fontWeight: 600, textTransform: 'uppercase', letterSpacing: 0.5, marginBottom: 6 }}>
-                      Partner ({markup.commission_split.partner_pct}%)
+                      Plataforma ({markup.commission_split.platform_pct}%)
                     </p>
                     <p className="tabular" style={{ color: 'var(--green)', fontSize: 20, fontWeight: 700 }}>
-                      {formatUsd(markup.commission_split.partner)}
-                    </p>
-                  </div>
-                  <div className="card" style={{ flex: '1 1 150px', padding: '16px 18px' }}>
-                    <p style={{ color: 'var(--text-faint)', fontSize: 11, fontWeight: 600, textTransform: 'uppercase', letterSpacing: 0.5, marginBottom: 6 }}>
-                      Edson ({markup.commission_split.edson_pct}%)
-                    </p>
-                    <p className="tabular" style={{ color: '#f5a623', fontSize: 20, fontWeight: 700 }}>
-                      {formatUsd(markup.commission_split.edson)}
+                      {formatUsd(markup.commission_split.platform)}
                     </p>
                   </div>
                 </div>
 
                 {/* Métricas de apoio */}
-                <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10, marginBottom: 0 }}>
+                <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10, marginBottom: markup.breakdown.length > 0 ? 16 : 0 }}>
                   <StatCard label="Volume negociado" value={formatUsd(markup.total_volume_usd)} />
                   <StatCard label="Payout total" value={formatUsd(markup.total_payout_usd)} />
                   <StatCard label="Contratos" value={markup.total_contract_count} />
                   <StatCard label="Clientes" value={markup.total_client_count} />
                 </div>
+
+                {markup.breakdown.length > 0 && (
+                  <div style={{ overflowX: 'auto' }}>
+                    <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 12.5 }}>
+                      <thead>
+                        <tr style={{ color: 'var(--text-dim)', borderBottom: '1px solid var(--border)' }}>
+                          <th style={{ textAlign: 'left', padding: '8px 6px', fontWeight: 600 }}>App ID</th>
+                          <th style={{ textAlign: 'right', padding: '8px 6px', fontWeight: 600 }}>Comissão</th>
+                          <th style={{ textAlign: 'right', padding: '8px 6px', fontWeight: 600 }}>Volume</th>
+                          <th style={{ textAlign: 'right', padding: '8px 6px', fontWeight: 600 }}>Contratos</th>
+                          <th style={{ textAlign: 'right', padding: '8px 6px', fontWeight: 600 }}>Clientes</th>
+                        </tr>
+                      </thead>
+                      <tbody className="tabular">
+                        {markup.breakdown.map((b) => (
+                          <tr key={b.app_id} style={{ borderBottom: '1px solid rgba(31,44,74,0.4)' }}>
+                            <td style={{ padding: '8px 6px', color: 'var(--text-dim)' }}>{b.app_id}</td>
+                            <td style={{ padding: '8px 6px', textAlign: 'right', color: 'var(--green)', fontWeight: 600 }}>{formatUsd(b.app_markup_usd)}</td>
+                            <td style={{ padding: '8px 6px', textAlign: 'right', color: 'var(--text-dim)' }}>{formatUsd(b.volume_usd)}</td>
+                            <td style={{ padding: '8px 6px', textAlign: 'right', color: 'var(--text-dim)' }}>{b.contract_count}</td>
+                            <td style={{ padding: '8px 6px', textAlign: 'right', color: 'var(--text-dim)' }}>{b.client_count}</td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                )}
               </>
             )}
 

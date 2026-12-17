@@ -24,16 +24,16 @@ const FLAGS = [
 // Termos e Condições — mostrados no modal depois do login.
 // O texto da Nexora fica embutido; o da Deriv só é linkado.
 // ---------------------------------------------------------------------------
-const TERMOS_NEXORA = `TERMOS E CONDIÇÕES — NEXORA IA
+const TERMOS_NEXORA = `TERMOS E CONDIÇÕES — NEXORA FOREX
 
 1. ACEITAÇÃO DOS TERMOS
-Ao utilizar a plataforma Nexora IA, o utilizador aceita integralmente os presentes termos e condições.
+Ao utilizar a plataforma Nexora Forex, o utilizador aceita integralmente os presentes termos e condições.
 
 2. RISCOS
 O trading envolve riscos elevados de perda de capital. Os resultados passados não garantem resultados futuros. O utilizador é o único responsável pelas suas decisões de investimento.
 
 3. RESPONSABILIDADE
-A Nexora IA não se responsabiliza por perdas financeiras resultantes do uso da plataforma.
+A Nexora Forex não se responsabiliza por perdas financeiras resultantes do uso da plataforma.
 
 4. CONTACTO
 Para questões, contacte-nos via WhatsApp: +244976289984`
@@ -46,18 +46,20 @@ function termsAlreadyAccepted(): boolean {
 }
 
 // ---------------------------------------------------------------------------
-// Marca — 3 velas japonesas (vermelha, verde, vermelha), 100% em SVG/código, sem ficheiro de imagem
+// Marca — logótipo 100% em SVG/código, sem ficheiro de imagem
 // ---------------------------------------------------------------------------
 function BrandMark({ size = 40 }: { size?: number }) {
   return (
     <svg width={size} height={size} viewBox="0 0 28 28" fill="none" className="brand-mark">
-      {/* 3 velas japonesas: vermelha, verde, vermelha */}
-      <line x1="5" y1="4" x2="5" y2="24" stroke="var(--red-hi)" strokeWidth="1.6" strokeLinecap="round" />
-      <rect x="2.5" y="8" width="5" height="10" rx="1" fill="var(--red-hi)" />
-      <line x1="14" y1="2" x2="14" y2="25" stroke="var(--green)" strokeWidth="1.6" strokeLinecap="round" />
-      <rect x="11.5" y="5" width="5" height="13" rx="1" fill="var(--green)" />
-      <line x1="23" y1="6" x2="23" y2="26" stroke="var(--red-hi)" strokeWidth="1.6" strokeLinecap="round" />
-      <rect x="20.5" y="10" width="5" height="11" rx="1" fill="var(--red-hi)" />
+      <path d="M14 1L27 14L14 27L1 14L14 1Z" stroke="url(#nxGradLogin)" strokeWidth="1.6" />
+      <path d="M8 16.5L11.5 12L15 15.5L20 9" stroke="url(#nxGradLogin)" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+      <defs>
+        <linearGradient id="nxGradLogin" x1="0" y1="0" x2="28" y2="28" gradientUnits="userSpaceOnUse">
+          <stop stopColor="#ffffff" />
+          <stop offset="0.55" stopColor="var(--blue-hi)" />
+          <stop offset="1" stopColor="var(--red-hi)" />
+        </linearGradient>
+      </defs>
     </svg>
   )
 }
@@ -75,13 +77,15 @@ export default function LoginPage() {
   const [showTerms, setShowTerms] = useState(false)
 
   // Fonte única de verdade para "o que acontece quando há sessão local":
-  //   - termos já aceites  -> segue para /connect-deriv
+  //   - termos já aceites  -> segue para /escolher (Trade Bot ou Copy Trade)
   //   - termos por aceitar -> mostra o modal
+  // O ecrã /escolher decide o resto: se o utilizador já escolheu uma área
+  // antes, segue direto para ela (Trade Bot → /dashboard ou /connect-deriv,
+  // Copy Trade → /copy-trade).
   useEffect(() => {
     if (isLocalLoading || !isLocalAuthenticated) return
     if (termsAlreadyAccepted()) {
-      // Sessão Deriv ativa (ou recuperada no login) → direto ao dashboard.
-      navigate(localStorage.getItem('token') ? '/dashboard' : '/connect-deriv', { replace: true })
+      navigate('/escolher', { replace: true })
     } else {
       setShowTerms(true)
     }
@@ -122,7 +126,7 @@ export default function LoginPage() {
   const handleAcceptTerms = () => {
     try { localStorage.setItem(TERMS_ACCEPTED_KEY, '1') } catch { /* ignora */ }
     setShowTerms(false)
-    navigate(localStorage.getItem('token') ? '/dashboard' : '/connect-deriv', { replace: true })
+    navigate('/escolher', { replace: true })
   }
 
   const handleDeclineTerms = () => {
@@ -167,7 +171,7 @@ export default function LoginPage() {
           <div className="brand" style={{ justifyContent: 'center', marginBottom: 10 }}>
             <BrandMark size={40} />
           </div>
-          <h1 className="brand-text brand-text--lg">NEXORA IA</h1>
+          <h1 className="brand-text brand-text--lg">NEXORA FOREX</h1>
         </div>
 
         <form onSubmit={handleSubmit} style={{ marginTop: 26 }}>
@@ -213,7 +217,7 @@ export default function LoginPage() {
         </p>
 
         <div style={{ marginTop: 20, textAlign: 'center' }}>
-          <p style={{ color: 'var(--text-faint)', fontSize: 11 }}>© 2026 Nexora IA</p>
+          <p style={{ color: 'var(--text-faint)', fontSize: 11 }}>© 2026 Nexora Forex</p>
         </div>
       </div>
 
@@ -246,7 +250,7 @@ function TermsModal({ onAccept, onDecline }: { onAccept: () => void; onDecline: 
               borderBottom: tab === 'nexora' ? '2px solid var(--blue-hi)' : '2px solid transparent',
             }}
           >
-            NEXORA IA
+            NEXORA FOREX
           </button>
           <button
             onClick={() => setTab('deriv')}
@@ -268,10 +272,10 @@ function TermsModal({ onAccept, onDecline }: { onAccept: () => void; onDecline: 
           ) : (
             <div>
               <p style={{ color: 'var(--text-dim)', fontSize: 13, lineHeight: 1.7, marginBottom: 14 }}>
-                Ao ligar a tua conta Deriv através da Nexora IA, estás também
+                Ao ligar a tua conta Deriv através da Nexora Forex, estás também
                 sujeito aos termos e condições gerais da Deriv, que regulam a
                 abertura de conta, depósitos, levantamentos e a negociação de
-                contratos na própria Deriv. A Nexora IA não altera nem
+                contratos na própria Deriv. A Nexora Forex não altera nem
                 substitui esses termos.
               </p>
               <a
