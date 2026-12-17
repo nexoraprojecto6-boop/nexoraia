@@ -1,5 +1,5 @@
 // ============================================================
-// NEXORA FOREX — App Root
+// NEXORA IA — App Root
 //
 // Providers globais (Auth, Trading, Loader) ficam aqui.
 // BotsProvider NÃO está aqui para as rotas gerais — cada página
@@ -30,7 +30,6 @@ import CallbackPage from './pages/CallbackPage'
 import DashboardPage from './pages/DashboardPage'
 import MenuPage from './pages/MenuPage'
 import AdminPage from './pages/AdminPage'
-import VideoLessonsPage from './pages/VideoLessonsPage'
 import OperarManualPage from './pages/OperarManualPage'
 import ManualTradePage from './pages/ManualTradePage'
 
@@ -51,7 +50,6 @@ export default function App() {
               <Route path="/dashboard" element={<DashboardPage />} />
               <Route path="/menu" element={<MenuPage />} />
               <Route path="/admin" element={<AdminPage />} />
-              <Route path="/aprender-a-operar" element={<VideoLessonsPage />} />
               {/* OperarManualPage já monta o seu próprio <BotsProvider/>
                   internamente — NÃO envolver aqui outra vez. */}
               <Route path="/operar-manual" element={<OperarManualPage />} />

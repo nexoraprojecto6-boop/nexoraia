@@ -1,5 +1,5 @@
 // ============================================================
-// NEXORA FOREX — Bots Context
+// NEXORA IA — Bots Context
 //
 // ALTERAÇÃO (Operar Manual): adicionado estado e método para
 // compra manual de contratos (fora do sistema de bots), usando

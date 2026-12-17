@@ -1,4 +1,4 @@
-// NEXORA FOREX — Cliente API REST
+// NEXORA IA — Cliente API REST
 import { API_BASE_URL, DERIV_APP_ID } from './env'
 import type { Account, AccountLabels, AdminNotification } from './types'
 export type { AdminNotification }

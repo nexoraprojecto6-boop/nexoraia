@@ -1,5 +1,5 @@
 // ============================================================
-// NEXORA FOREX — WebSocket Hook
+// NEXORA IA — WebSocket Hook
 //
 // ALTERAÇÃO (Operar Manual): adicionado o envio `manual_buy` e a
 // escuta dos eventos `manual_buy_result` (confirmação de compra)

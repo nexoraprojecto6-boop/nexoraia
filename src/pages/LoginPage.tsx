@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
+import BrandMark from '../components/BrandMark'
 import { IoOpenOutline, IoMailOutline, IoLockClosedOutline } from 'react-icons/io5'
 import { AO, BR, PT, US, ES } from 'country-flag-icons/react/3x2'
 import { useLoader } from '../context/LoaderContext'
@@ -24,16 +25,16 @@ const FLAGS = [
 // Termos e Condições — mostrados no modal depois do login.
 // O texto da Nexora fica embutido; o da Deriv só é linkado.
 // ---------------------------------------------------------------------------
-const TERMOS_NEXORA = `TERMOS E CONDIÇÕES — NEXORA FOREX
+const TERMOS_NEXORA = `TERMOS E CONDIÇÕES — NEXORA IA
 
 1. ACEITAÇÃO DOS TERMOS
-Ao utilizar a plataforma Nexora Forex, o utilizador aceita integralmente os presentes termos e condições.
+Ao utilizar a plataforma Nexora IA, o utilizador aceita integralmente os presentes termos e condições.
 
 2. RISCOS
 O trading envolve riscos elevados de perda de capital. Os resultados passados não garantem resultados futuros. O utilizador é o único responsável pelas suas decisões de investimento.
 
 3. RESPONSABILIDADE
-A Nexora Forex não se responsabiliza por perdas financeiras resultantes do uso da plataforma.
+A Nexora IA não se responsabiliza por perdas financeiras resultantes do uso da plataforma.
 
 4. CONTACTO
 Para questões, contacte-nos via WhatsApp: +244976289984`
@@ -48,22 +49,6 @@ function termsAlreadyAccepted(): boolean {
 // ---------------------------------------------------------------------------
 // Marca — logótipo 100% em SVG/código, sem ficheiro de imagem
 // ---------------------------------------------------------------------------
-function BrandMark({ size = 40 }: { size?: number }) {
-  return (
-    <svg width={size} height={size} viewBox="0 0 28 28" fill="none" className="brand-mark">
-      <path d="M14 1L27 14L14 27L1 14L14 1Z" stroke="url(#nxGradLogin)" strokeWidth="1.6" />
-      <path d="M8 16.5L11.5 12L15 15.5L20 9" stroke="url(#nxGradLogin)" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
-      <defs>
-        <linearGradient id="nxGradLogin" x1="0" y1="0" x2="28" y2="28" gradientUnits="userSpaceOnUse">
-          <stop stopColor="#ffffff" />
-          <stop offset="0.55" stopColor="var(--blue-hi)" />
-          <stop offset="1" stopColor="var(--red-hi)" />
-        </linearGradient>
-      </defs>
-    </svg>
-  )
-}
-
 export default function LoginPage() {
   const navigate = useNavigate()
   const { show, hide } = useLoader() as any // hide pode não existir consoante a versão do contexto
@@ -171,7 +156,7 @@ export default function LoginPage() {
           <div className="brand" style={{ justifyContent: 'center', marginBottom: 10 }}>
             <BrandMark size={40} />
           </div>
-          <h1 className="brand-text brand-text--lg">NEXORA FOREX</h1>
+          <h1 className="brand-text brand-text--lg">NEXORA IA</h1>
         </div>
 
         <form onSubmit={handleSubmit} style={{ marginTop: 26 }}>
@@ -217,7 +202,7 @@ export default function LoginPage() {
         </p>
 
         <div style={{ marginTop: 20, textAlign: 'center' }}>
-          <p style={{ color: 'var(--text-faint)', fontSize: 11 }}>© 2026 Nexora Forex</p>
+          <p style={{ color: 'var(--text-faint)', fontSize: 11 }}>© 2026 Nexora IA</p>
         </div>
       </div>
 
@@ -250,7 +235,7 @@ function TermsModal({ onAccept, onDecline }: { onAccept: () => void; onDecline: 
               borderBottom: tab === 'nexora' ? '2px solid var(--blue-hi)' : '2px solid transparent',
             }}
           >
-            NEXORA FOREX
+            NEXORA IA
           </button>
           <button
             onClick={() => setTab('deriv')}
@@ -272,10 +257,10 @@ function TermsModal({ onAccept, onDecline }: { onAccept: () => void; onDecline: 
           ) : (
             <div>
               <p style={{ color: 'var(--text-dim)', fontSize: 13, lineHeight: 1.7, marginBottom: 14 }}>
-                Ao ligar a tua conta Deriv através da Nexora Forex, estás também
+                Ao ligar a tua conta Deriv através da Nexora IA, estás também
                 sujeito aos termos e condições gerais da Deriv, que regulam a
                 abertura de conta, depósitos, levantamentos e a negociação de
-                contratos na própria Deriv. A Nexora Forex não altera nem
+                contratos na própria Deriv. A Nexora IA não altera nem
                 substitui esses termos.
               </p>
               <a

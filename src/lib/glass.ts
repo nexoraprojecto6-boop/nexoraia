@@ -1,5 +1,5 @@
 // ============================================================
-// NEXORA FOREX — Estilos "glass" reutilizáveis
+// NEXORA IA — Estilos "glass" reutilizáveis
 // ============================================================
 import type { CSSProperties } from 'react'
 export const SUPPORT_WHATSAPP_NUMBER = '244976289984'
@@ -14,7 +14,7 @@ export const glassCard: CSSProperties = {
   borderRadius: 20,
   border: '1px solid var(--border)',
   boxShadow: '0 20px 60px rgba(0,0,0,0.5)',
-  background: 'rgba(5,31,61,0.7)',
+  background: 'rgba(16,20,28,0.82)',
   backdropFilter: 'blur(20px) saturate(140%)',
   WebkitBackdropFilter: 'blur(20px) saturate(140%)',
 }

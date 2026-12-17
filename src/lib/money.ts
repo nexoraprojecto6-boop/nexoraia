@@ -1,5 +1,5 @@
 // ============================================================
-// NEXORA FOREX — Moeda da conta (espelha utils/currency.ts do backend)
+// NEXORA IA — Moeda da conta (espelha utils/currency.ts do backend)
 // ============================================================
 // Nunca assumir "USD" nem "$": a conta pode ser EUR, GBP, BTC, etc.
 

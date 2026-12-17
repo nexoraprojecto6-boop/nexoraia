@@ -505,7 +505,7 @@ export default function CopyTradePage() {
         <div className="cp-header-in">
           <div className="cp-header-title">
             <strong>Copy Trade</strong>
-            <span>{localUser?.fullName || localUser?.email || 'Nexora Forex'}</span>
+            <span>{localUser?.fullName || localUser?.email || 'Nexora IA'}</span>
           </div>
           <button className="btn-ghost hdr-btn" onClick={() => load()} aria-label="Actualizar" disabled={refreshing}>
             <IoRefresh size={16} className={refreshing ? 'cp-spin' : undefined} />

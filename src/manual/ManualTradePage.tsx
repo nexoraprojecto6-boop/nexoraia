@@ -1,5 +1,5 @@
 // ============================================================
-// NEXORA FOREX — Operar Manual (painel estilo DTrader)
+// NEXORA IA — Operar Manual (painel estilo DTrader)
 // Rise/Fall · Touch/No Touch · Accumulators
 // Monta o seu próprio <BotsProvider/> (igual ao Dashboard) para usar a
 // MESMA ligação WS do backend — não abre nenhuma ligação própria.

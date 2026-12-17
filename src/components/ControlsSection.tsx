@@ -2,7 +2,7 @@ import { useState, useEffect, useRef, useMemo } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { createPortal } from 'react-dom'
 import {
-  IoSwapHorizontal, IoPlay, IoPause, IoInformationCircleOutline,
+  IoSwapHorizontal, IoPlay, IoPause,
   IoSettingsOutline, IoClose, IoChevronDown,
 } from 'react-icons/io5'
 import { useAuth } from '../context/AuthContext'
@@ -426,13 +426,6 @@ export function ControlsSection() {
     }, 600)
   }
 
-  // ── Vídeo Aula: mesma rota que "Aprende a Operar" (MenuPage) ──
-  const goToAprenderAOperar = () => {
-    loader.show('A abrir aula...')
-    navigate('/aprender-a-operar')
-    loader.complete('Pronto!')
-  }
-
   const accLabel = !currentAccount ? 'Selecionar' : currentAccount.is_virtual ? demoLabelDisplay : realLabelDisplay
   const accColor = !currentAccount ? 'var(--text-faint)' : currentAccount.is_virtual ? demoColorDisplay : realColorDisplay
 
@@ -451,7 +444,7 @@ export function ControlsSection() {
   return (
     <>
       <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
-        <div className="controls-grid" style={{ display: 'grid', gridTemplateColumns: 'repeat(3, minmax(0, 1fr))', gap: 'clamp(6px, 2vw, 10px)' }}>
+        <div className="controls-grid" style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: 'clamp(6px, 2vw, 10px)' }}>
           <div style={{ minWidth: 0 }}>
             <p style={CTRL_LABEL}>Tipo de Conta</p>
             <button onClick={() => setShowAccSheet(true)} className="btn-ghost" style={ctrlBtn}>
@@ -469,17 +462,6 @@ export function ControlsSection() {
                 <span style={{ ...ctrlText, color: 'var(--text-faint)', fontSize: 'clamp(11px, 3vw, 15px)', fontWeight: 500 }}>{isLoadingCatalog ? 'A carregar…' : 'Selecionar'}</span>
               )}
               <span style={CTRL_ICON_BOX}><IoSwapHorizontal size={16} /></span>
-            </button>
-          </div>
-
-          <div style={{ minWidth: 0 }}>
-            <p style={CTRL_LABEL}>Vídeo Aula</p>
-            <button onClick={goToAprenderAOperar} aria-label="Vídeo Aula" style={{
-              width: '100%', height: CTRL_H, borderRadius: 4, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 'clamp(5px, 2vw, 10px)',
-              background: 'var(--red-hi)', color: '#fff',
-            }}>
-              <IoPlay size={18} />
-              <IoInformationCircleOutline size={20} />
             </button>
           </div>
         </div>

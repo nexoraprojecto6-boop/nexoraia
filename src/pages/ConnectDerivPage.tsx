@@ -1,25 +1,10 @@
 import { useState, useEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
+import BrandMark from '../components/BrandMark'
 import { IoArrowForward } from 'react-icons/io5'
 import { useLoader } from '../context/LoaderContext'
 import { useAuth } from '../context/AuthContext'
 import { api } from '../lib/api'
-
-function BrandMark({ size = 40 }: { size?: number }) {
-  return (
-    <svg width={size} height={size} viewBox="0 0 28 28" fill="none" className="brand-mark">
-      <path d="M14 1L27 14L14 27L1 14L14 1Z" stroke="url(#nxGradConnect)" strokeWidth="1.6" />
-      <path d="M8 16.5L11.5 12L15 15.5L20 9" stroke="url(#nxGradConnect)" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
-      <defs>
-        <linearGradient id="nxGradConnect" x1="0" y1="0" x2="28" y2="28" gradientUnits="userSpaceOnUse">
-          <stop stopColor="#ffffff" />
-          <stop offset="0.55" stopColor="var(--blue-hi)" />
-          <stop offset="1" stopColor="var(--red-hi)" />
-        </linearGradient>
-      </defs>
-    </svg>
-  )
-}
 
 export default function ConnectDerivPage() {
   const navigate = useNavigate()

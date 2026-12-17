@@ -1,4 +1,4 @@
-// NEXORA FOREX — Opções Binárias: Rise/Fall e Touch/No Touch
+// NEXORA IA — Opções Binárias: Rise/Fall e Touch/No Touch
 import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { IoChevronBack, IoAdd, IoRemove } from 'react-icons/io5'

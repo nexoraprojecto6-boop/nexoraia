@@ -1,3 +1,4 @@
+import BrandMark from '../components/BrandMark'
 import { useEffect, useState } from 'react'
 import { Navigate, useNavigate } from 'react-router-dom'
 import { IoHardwareChipOutline, IoCopyOutline, IoTrendingUp } from 'react-icons/io5'
@@ -58,7 +59,8 @@ export default function ModePage() {
     <div className="cp-mode-page">
       <div className="cp-mode-in fade-in">
         <div className="cp-mode-hero">
-          <span className="brand-text brand-text--md">NEXORA FOREX</span>
+          <BrandMark size={34} />
+          <span className="brand-text brand-text--md">NEXORA IA</span>
           <h1>{firstName ? `${firstName}, como queres operar?` : 'Como queres operar?'}</h1>
           <p className="cp-muted">Podes mudar de área quando quiseres.</p>
         </div>

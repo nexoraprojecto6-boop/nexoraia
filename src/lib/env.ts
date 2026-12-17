@@ -1,5 +1,5 @@
 // ============================================================
-// NEXORA FOREX — Configuração de ambiente
+// NEXORA IA — Configuração de ambiente
 //
 // Em Vite, variáveis expostas ao browser têm de começar com
 // VITE_ (equivalente ao NEXT_PUBLIC_ do Next.js).
