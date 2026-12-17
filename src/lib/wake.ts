@@ -12,7 +12,7 @@ const KEEPALIVE_MS = 9 * 60 * 1000
 let started = false
 
 export function wakeBackend(): void {
-  fetch(`${API_BASE_URL}/api/online-count`, { cache: 'no-store', mode: 'no-cors' }).catch(() => {})
+  fetch(`${API_BASE_URL}/api/online-count`, { cache: 'no-store' }).catch(() => {})
 }
 
 export function startBackendKeepAlive(): void {
