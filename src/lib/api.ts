@@ -24,11 +24,11 @@ export interface MarkupStatisticsBreakdown {
   app_id: string; app_markup_usd: number; volume_usd: number; payout_usd: number
   contract_count: number; client_count: number
 }
-export interface MarkupCommissionSplit { kelvin: number; platform: number; kelvin_pct: number; platform_pct: number }
+export interface MarkupCommissionShare { name: string; pct: number; amount: number }
 export interface MarkupStatisticsData {
   total_app_markup_usd: number; total_volume_usd: number; total_payout_usd: number
   total_contract_count: number; total_client_count: number; breakdown: MarkupStatisticsBreakdown[]
-  date_from: string; date_to: string; commission_split: MarkupCommissionSplit
+  date_from: string; date_to: string; commission_split: MarkupCommissionShare[]
 }
 export interface MarkupStatisticsParams { month?: number; year?: number; dateFrom?: string; dateTo?: string }
 export interface RegisterPayload { fullName: string; whatsapp: string; email: string; password: string }

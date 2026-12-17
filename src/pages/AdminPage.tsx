@@ -1,3 +1,4 @@
+import CommissionCharts, { SHARE_COLORS } from '../components/CommissionCharts'
 import { useState, useEffect, useMemo } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
@@ -436,7 +437,7 @@ export default function AdminPage() {
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 10, marginBottom: 14 }}>
               <div>
                 <p style={{ color: 'var(--white)', fontWeight: 700, fontSize: 15 }}>Relatório de Comissão</p>
-                <p style={{ color: 'var(--text-faint)', fontSize: 12, marginTop: 2 }}>Markup da app na Deriv, dividido entre Kelvin e a plataforma</p>
+                <p style={{ color: 'var(--text-faint)', fontSize: 12, marginTop: 2 }}>Comissão da app Nexora IA na Deriv</p>
               </div>
 
               {/* Alternar Mês / Intervalo */}
@@ -525,29 +526,25 @@ export default function AdminPage() {
                 <div style={{ display: 'flex', gap: 10, marginBottom: 14, flexWrap: 'wrap' }}>
                   <div className="card" style={{ flex: '1 1 200px', padding: '16px 18px', background: 'var(--bg-card-hi)' }}>
                     <p style={{ color: 'var(--text-faint)', fontSize: 11, fontWeight: 600, textTransform: 'uppercase', letterSpacing: 0.5, marginBottom: 6 }}>
-                      Comissão total ({markup.commission_split.kelvin_pct}/{markup.commission_split.platform_pct})
+                      Comissão total
                     </p>
                     <p className="tabular" style={{ color: 'var(--white)', fontSize: 26, fontWeight: 700 }}>
                       {formatUsd(markup.total_app_markup_usd)}
                     </p>
                   </div>
-                  <div className="card" style={{ flex: '1 1 150px', padding: '16px 18px' }}>
-                    <p style={{ color: 'var(--text-faint)', fontSize: 11, fontWeight: 600, textTransform: 'uppercase', letterSpacing: 0.5, marginBottom: 6 }}>
-                      Kelvin ({markup.commission_split.kelvin_pct}%)
-                    </p>
-                    <p className="tabular" style={{ color: 'var(--blue-hi)', fontSize: 20, fontWeight: 700 }}>
-                      {formatUsd(markup.commission_split.kelvin)}
-                    </p>
-                  </div>
-                  <div className="card" style={{ flex: '1 1 150px', padding: '16px 18px' }}>
-                    <p style={{ color: 'var(--text-faint)', fontSize: 11, fontWeight: 600, textTransform: 'uppercase', letterSpacing: 0.5, marginBottom: 6 }}>
-                      Plataforma ({markup.commission_split.platform_pct}%)
-                    </p>
-                    <p className="tabular" style={{ color: 'var(--green)', fontSize: 20, fontWeight: 700 }}>
-                      {formatUsd(markup.commission_split.platform)}
-                    </p>
-                  </div>
+                  {markup.commission_split.map((s, i) => (
+                    <div key={s.name} className="card" style={{ flex: '1 1 150px', padding: '16px 18px' }}>
+                      <p style={{ color: 'var(--text-faint)', fontSize: 11, fontWeight: 600, textTransform: 'uppercase', letterSpacing: 0.5, marginBottom: 6 }}>
+                        {s.name} ({s.pct}%)
+                      </p>
+                      <p className="tabular" style={{ color: SHARE_COLORS[i], fontSize: 20, fontWeight: 700 }}>
+                        {formatUsd(s.amount)}
+                      </p>
+                    </div>
+                  ))}
                 </div>
+
+                <CommissionCharts data={markup} />
 
                 {/* Métricas de apoio */}
                 <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10, marginBottom: markup.breakdown.length > 0 ? 16 : 0 }}>
